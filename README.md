@@ -1,8 +1,8 @@
 # 雪音筆記 (Yukine Notes)
 
-**雪音筆記**是一款以 **Tauri 2 + Rust + CodeMirror 6** 重新打造的跨平台、離線優先多格式筆記與文件編輯器（Windows 優先，同時支援 macOS 與 Linux 架構）。
+**雪音筆記**是一款以 **Tauri 2 + Rust + CodeMirror 6** 打造的跨平台、離線優先多格式筆記與文件編輯器（Windows 優先，同時支援 macOS 與 Linux 架構）。
 
-相較於舊版 Python / PyWebView 架構，雪音筆記將檔案系統、編碼轉換、剪貼簿、單一實例、視窗狀態記憶、Office 匯入與原生 ONNX Runtime OCR（PP-OCRv6）全部遷移至 Rust 後端，大幅縮減啟動時間與安裝體積。
+檔案系統、編碼轉換、剪貼簿、單一實例、視窗狀態記憶、Office 匯入與 ONNX Runtime OCR（PP-OCRv6）全部由 Rust 後端處理，啟動快、體積小，所有功能都能離線使用。
 
 ---
 
@@ -29,7 +29,7 @@
 * 存檔採用原子寫入（`tempfile` + 磁碟同步取代），預設保留原檔編碼與換行符號，也可於狀態列手動切換轉換。
 
 ### 3. 原生 Rust 離線 OCR（PP-OCRv6）
-* 直接透過 Rust `ort`（ONNX Runtime 動態載入）執行本機 PP-OCRv6 small 偵測、方向分類與辨識模型，免安裝 Python。
+* 直接透過 Rust `ort`（ONNX Runtime 動態載入）執行本機 PP-OCRv6 small 偵測、方向分類與辨識模型，不需要另外安裝任何執行環境。
 * 支援從檔案或剪貼簿貼上圖片，辨識後可在圖片上單點或拖曳框選文字區域，一鍵複製或插入文件。
 * 支援外部模型替換：將 `config.yaml` 與自訂 `.onnx` 模型放入執行檔同層的 `models/rapidocr/` 即可自動載入。
 
@@ -130,3 +130,9 @@ yukine-notes/
 ```
 
 > 倉庫不含執行檔、`onnxruntime*.dll` 與 OCR 模型。自行建置時，請從 [Releases](https://github.com/Isha70852/yukineNote/releases/latest) 的可攜版壓縮檔取得這些檔案放進 `release/雪音筆記/`，再執行 `build-release.ps1` 覆蓋 `雪音筆記.exe`。
+
+---
+
+## 授權
+
+本專案以 [MIT License](LICENSE) 釋出。
