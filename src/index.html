@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>雪音筆記</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <nav class="toolbar" aria-label="主要工具列">
+          <div class="toolbar-scroll">
+            <button id="new-button" class="tool-button" title="新增（Ctrl+N）">新增</button>
+            <button id="open-button" class="tool-button" title="開啟（Ctrl+O）">開啟</button>
+            <details id="recent-menu" class="recent-menu">
+              <summary class="tool-button">最近使用</summary>
+              <div id="recent-file-list" class="recent-file-list" role="menu"></div>
+            </details>
+            <button id="save-button" class="tool-button primary" title="儲存（Ctrl+S）">儲存</button>
+            <button id="save-as-button" class="tool-button collapse-on-narrow" title="另存新檔（Ctrl+Shift+S）">另存</button>
+            <span class="toolbar-divider collapse-on-narrow"></span>
+            <button id="insert-image-button" class="tool-button collapse-on-narrow" title="插入圖片">圖片</button>
+            <button id="insert-table-button" class="tool-button collapse-on-narrow" title="插入表格">表格</button>
+            <button id="format-button" class="tool-button collapse-on-narrow" title="格式化文件（Ctrl+Shift+F）" hidden>格式化</button>
+            <button id="minify-button" class="tool-button collapse-on-narrow" title="壓縮 JSON" hidden>壓縮</button>
+            <button id="ocr-button" class="tool-button collapse-on-narrow" title="從圖片擷取文字">OCR</button>
+            <button id="powerpoint-button" class="tool-button collapse-on-narrow" title="從 PowerPoint 匯入（Ctrl+Alt+P）" hidden>PPT 匯入</button>
+            <button id="excel-button" class="tool-button collapse-on-narrow" title="從 Excel 匯入（Ctrl+Alt+E）" hidden>Excel 匯入</button>
+            <details id="more-tools-menu" class="more-tools-menu">
+              <summary class="tool-button">更多</summary>
+              <div class="toolbar-overflow-list" role="menu">
+                <button id="more-save-as-button" type="button" role="menuitem">另存新檔</button>
+                <button id="more-image-button" type="button" role="menuitem">插入圖片</button>
+                <button id="more-table-button" type="button" role="menuitem">插入表格</button>
+                <button id="more-format-button" type="button" role="menuitem" hidden>格式化文件</button>
+                <button id="more-minify-button" type="button" role="menuitem" hidden>壓縮 JSON</button>
+                <button id="more-ocr-button" type="button" role="menuitem">圖片文字辨識（OCR）</button>
+                <button id="more-powerpoint-button" type="button" role="menuitem">從 PowerPoint 匯入</button>
+                <button id="more-excel-button" type="button" role="menuitem">從 Excel 匯入</button>
+                <div class="more-export-actions">
+                  <label for="more-export-target">輸出格式</label>
+                  <select id="more-export-target" aria-label="更多選單中的輸出格式"></select>
+                  <button id="more-export-button" type="button" role="menuitem">輸出副本</button>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div class="export-actions">
+            <label class="export-control">
+              <span>輸出</span>
+              <select id="export-target" aria-label="文件輸出格式"></select>
+            </label>
+            <button id="export-button" class="tool-button">輸出副本</button>
+          </div>
+        </nav>
+        <div class="header-actions">
+          <button id="search-button" class="icon-button" title="搜尋／取代（Ctrl+F）" aria-label="搜尋／取代">⌕</button>
+          <button id="theme-button" class="icon-button" title="切換深淺模式" aria-label="切換深淺模式">◐</button>
+          <button id="settings-button" class="icon-button" title="編輯器設定" aria-label="編輯器設定">⚙</button>
+          <button id="help-button" class="icon-button" title="使用說明" aria-label="使用說明">?</button>
+        </div>
+      </header>
+
+      <section class="document-bar" aria-label="文件分頁">
+        <button id="scroll-tabs-left" class="tab-scroll" aria-label="向左捲動">‹</button>
+        <div id="tab-list" class="tab-list" role="tablist"></div>
+        <button id="scroll-tabs-right" class="tab-scroll" aria-label="向右捲動">›</button>
+        <button id="add-tab-button" class="add-tab" title="新增分頁" aria-label="新增分頁">＋</button>
+      </section>
+
+      <section class="view-toolbar">
+        <div class="segmented" role="tablist" aria-label="檢視模式">
+          <button data-mode="edit" class="view-button active">編輯</button>
+          <button data-mode="split" class="view-button">並排</button>
+          <button data-mode="preview" class="view-button">預覽</button>
+        </div>
+        <div id="document-path" class="document-path">尚未儲存</div>
+        <div class="font-control" aria-label="字體大小">
+          <button id="font-decrease" class="font-button" title="縮小字體（Ctrl+-）" aria-label="縮小字體">A−</button>
+          <input id="font-size-input" class="font-size-input" type="number" min="8" max="72" step="1" value="15" title="字體大小（8–72px）" aria-label="字體大小（8 到 72 像素）">
+          <button id="font-increase" class="font-button" title="放大字體（Ctrl++）" aria-label="放大字體">A＋</button>
+        </div>
+      </section>
+
+      <main id="workspace" class="workspace mode-edit">
+        <section id="editor-pane" class="editor-pane" aria-label="文件編輯器">
+          <div id="editor"></div>
+        </section>
+        <section id="preview-pane" class="preview-pane" aria-label="文件預覽">
+          <article id="preview" class="markdown-body"></article>
+        </section>
+      </main>
+
+      <footer class="statusbar">
+        <span id="status-message">就緒</span>
+        <span class="status-spacer"></span>
+        <span id="status-position">第 1 行，第 1 欄</span>
+        <span id="status-count" title="中文及中文標點逐字計算；英文等依空白分隔單字">0個字</span>
+        <button id="status-wrap" class="status-button" type="button" title="切換自動換行">換行：開</button>
+        <select id="status-eol" class="status-select" aria-label="換行符號" title="切換換行符號（LF / CRLF）">
+          <option value="lf">LF</option>
+          <option value="crlf">CRLF</option>
+        </select>
+        <select id="status-encoding" class="status-select" aria-label="檔案編碼" title="切換存檔編碼">
+          <option value="utf-8">UTF-8</option>
+          <option value="utf-8-bom">UTF-8 BOM</option>
+          <option value="big5">Big5 (CP950)</option>
+          <option value="gbk">GBK (CP936)</option>
+          <option value="shift_jis">Shift-JIS</option>
+          <option value="utf-16le">UTF-16 LE</option>
+        </select>
+        <select id="status-mode" class="status-select" aria-label="檔案類型" title="切換語法與預覽模式">
+          <option value="markdown">Markdown</option>
+          <option value="plaintext">純文字 TXT</option>
+          <option value="json">JSON</option>
+          <option value="yaml">YAML</option>
+          <option value="html">HTML</option>
+          <option value="csv">CSV / TSV</option>
+          <option value="xml">XML</option>
+          <option value="toml">TOML</option>
+          <option value="ini">INI / ENV</option>
+        </select>
+      </footer>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <dialog id="confirm-dialog" class="app-dialog">
+      <form method="dialog">
+        <h2 id="confirm-title">未儲存的變更</h2>
+        <p id="confirm-message"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="tool-button">取消</button>
+          <button value="discard" class="tool-button danger">捨棄</button>
+          <button value="save" class="tool-button primary">儲存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="clipboard-error-dialog" class="app-dialog clipboard-error-dialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2>剪貼簿讀取失敗</h2>
+          <button value="close" class="icon-button" aria-label="關閉">×</button>
+        </div>
+        <p id="clipboard-error-summary" class="clipboard-error-summary"></p>
+        <p class="dialog-hint">以下資訊不包含剪貼簿文字內容，可用來判斷失敗階段與格式。</p>
+        <pre id="clipboard-error-details" class="clipboard-error-details" tabindex="0"></pre>
+        <div class="dialog-actions">
+          <button value="close" class="tool-button primary">關閉</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="help-dialog" class="app-dialog help-dialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2>雪音筆記使用說明</h2>
+          <button value="close" class="icon-button" aria-label="關閉">×</button>
+        </div>
+        <p>雪音筆記支援 Markdown、TXT、JSON、YAML、HTML、CSV/TSV、XML、TOML 與 INI 等常見純文字與結構化格式。</p>
+        <dl class="shortcut-list">
+          <dt>Ctrl+N</dt><dd>新增文件</dd>
+          <dt>Ctrl+O</dt><dd>開啟一個或多個文件</dd>
+          <dt>Ctrl+S</dt><dd>儲存目前文件（保留原編碼與換行符）</dd>
+          <dt>Ctrl+Shift+S</dt><dd>另存新檔</dd>
+          <dt>Ctrl+F</dt><dd>搜尋／取代</dd>
+          <dt>Ctrl+Shift+F</dt><dd>格式化 JSON / YAML / XML</dd>
+          <dt>Alt+/</dt><dd>主動顯示 Markdown 語法提示</dd>
+          <dt>Ctrl+Shift+V</dt><dd>強制貼上為純文字</dd>
+          <dt>Ctrl+Alt+P</dt><dd>直接匯入 PowerPoint 目前選取內容（Windows）</dd>
+          <dt>Ctrl+Alt+E</dt><dd>直接匯入 Excel 目前選取範圍（Windows）</dd>
+          <dt>Ctrl+W</dt><dd>關閉目前分頁</dd>
+          <dt>Ctrl+V</dt><dd>Windows 下從 PowerPoint 返回直接匯入，從 Excel 返回開啟設定；其餘貼上文字或圖片</dd>
+          <dt>滑鼠右鍵</dt><dd>剪下、複製、一般貼上與貼上為純文字</dd>
+        </dl>
+        <section class="help-about" aria-label="版本與架構資訊">
+          <div>
+            <strong>雪音筆記 v3.0.0</strong>
+            <p>架構：Tauri 2 + Rust + CodeMirror 6 + Native ONNX Runtime (PP-OCRv6)</p>
+          </div>
+        </section>
+      </form>
+    </dialog>
+
+    <dialog id="settings-dialog" class="app-dialog settings-dialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2>編輯器設定</h2>
+          <button value="close" class="icon-button" aria-label="關閉">×</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row setting-row-select">
+            <span><strong>介面語言</strong><small>切換後立即套用，重新啟動後仍會保留。</small></span>
+            <select id="interface-language">
+              <option value="zh-Hant">繁體中文</option>
+              <option value="zh-Hans">简体中文</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </select>
+          </label>
+          <label class="setting-row setting-row-select">
+            <span><strong>編輯器字體</strong><small>建議使用等寬字體；可直接輸入系統已安裝的字體名稱。</small></span>
+            <input id="editor-font-family" type="text" list="font-family-options" value="Cascadia Code" />
+          </label>
+          <label class="setting-row setting-row-select">
+            <span><strong>預覽字體</strong><small>只影響預覽文章，不影響原始文件內容。</small></span>
+            <input id="preview-font-family" type="text" list="font-family-options" value="Microsoft JhengHei" />
+          </label>
+          <label class="setting-row">
+            <span><strong>顯示行號</strong><small>在編輯器左側顯示每一行的號碼。</small></span>
+            <input id="show-line-numbers" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span><strong>自動換行</strong><small>長行文字在視窗寬度內自動折行顯示。</small></span>
+            <input id="enable-word-wrap" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span><strong>連續兩個空格顯示語法提示</strong><small>僅適用於 Markdown；Alt+/ 隨時都能主動叫出。</small></span>
+            <input id="enable-syntax-hints" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span><strong>顯示右下角提示</strong><small>關閉後訊息仍會顯示在底部狀態列。</small></span>
+            <input id="show-toasts" type="checkbox" checked />
+          </label>
+        </div>
+        <datalist id="font-family-options">
+          <option value="Cascadia Code"></option>
+          <option value="Consolas"></option>
+          <option value="JetBrains Mono"></option>
+          <option value="Microsoft JhengHei"></option>
+          <option value="Microsoft YaHei"></option>
+          <option value="Yu Gothic UI"></option>
+          <option value="Noto Sans TC"></option>
+          <option value="Noto Serif TC"></option>
+        </datalist>
+        <p class="dialog-hint">設定會自動記憶，重新啟動後仍會保留。</p>
+      </form>
+    </dialog>
+
+    <dialog id="excel-dialog" class="app-dialog insert-dialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2>從 Excel 匯入</h2>
+          <button value="cancel" class="icon-button" aria-label="關閉">×</button>
+        </div>
+        <p class="dialog-hint">直接讀取桌面版 Excel 目前選取的儲存格，不需要先複製到剪貼簿。</p>
+        <div class="dialog-form">
+          <label>
+            <span>匯入格式</span>
+            <select id="excel-import-format">
+              <option value="markdown">Markdown 表格</option>
+              <option value="csv">CSV（逗號分隔）</option>
+              <option value="text">純文字（Tab 分隔）</option>
+            </select>
+          </label>
+          <label>
+            <span>公式儲存格</span>
+            <select id="excel-formula-mode">
+              <option value="result">匯入畫面顯示結果</option>
+              <option value="formula">匯入公式</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="excel-first-row-header" type="checkbox" checked />
+            <span>第一列作為表頭</span>
+          </label>
+          <label class="checkbox-label">
+            <input id="excel-include-hidden" type="checkbox" />
+            <span>包含隱藏的列與欄</span>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button value="cancel" class="tool-button">取消</button>
+          <button id="confirm-excel-import" type="button" class="tool-button primary">匯入</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="ocr-dialog" class="app-dialog ocr-dialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2>圖片文字辨識（PP-OCRv6）</h2>
+          <button value="close" class="icon-button" aria-label="關閉">×</button>
+        </div>
+        <div class="ocr-controls">
+          <button id="ocr-select-image" type="button" class="tool-button">選擇圖片</button>
+          <button id="ocr-paste-image" type="button" class="tool-button">貼上剪貼簿圖片</button>
+          <span id="ocr-image-name" class="ocr-image-name">尚未選擇圖片</span>
+          <button id="ocr-run" type="button" class="tool-button primary" disabled>開始辨識</button>
+        </div>
+        <p class="dialog-hint">可選擇圖片，或直接按 Ctrl+V 貼上截圖。辨識後可點選文字框，或拖曳框選多個文字區域。</p>
+        <div id="ocr-workspace" class="ocr-workspace" hidden>
+          <div id="ocr-stage-scroll" class="ocr-stage-scroll">
+            <div id="ocr-image-stage" class="ocr-image-stage">
+              <img id="ocr-image" alt="OCR 來源圖片" draggable="false" />
+              <div id="ocr-overlay" class="ocr-overlay"></div>
+              <div id="ocr-selection-rect" class="ocr-selection-rect" hidden></div>
+            </div>
+          </div>
+          <div class="ocr-result-panel">
+            <textarea id="ocr-text-result" placeholder="辨識結果會顯示在這裡，可直接手動修改、選取文字、複製或插入文件。"></textarea>
+            <div class="ocr-result-actions">
+              <button id="ocr-select-all" type="button" class="tool-button">全選文字框</button>
+              <button id="ocr-clear-selection" type="button" class="tool-button">清除框選</button>
+              <button id="ocr-copy" type="button" class="tool-button primary">複製文字</button>
+              <button id="ocr-insert" type="button" class="tool-button">插入文件</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="image-dialog" class="app-dialog insert-dialog">
+      <form method="dialog" novalidate>
+        <div class="dialog-heading">
+          <h2>插入圖片</h2>
+          <button value="cancel" class="icon-button" aria-label="關閉">×</button>
+        </div>
+        <div class="dialog-form">
+          <label>
+            <span>圖片路徑或網址</span>
+            <span class="input-with-button">
+              <input id="image-source" type="text" placeholder="assets/image.png" />
+              <button id="browse-image-button" type="button" class="tool-button">瀏覽</button>
+            </span>
+          </label>
+          <label>
+            <span>替代文字</span>
+            <input id="image-alt" type="text" placeholder="圖片說明" />
+          </label>
+          <label>
+            <span>標題（選填）</span>
+            <input id="image-title" type="text" placeholder="滑鼠停留時顯示" />
+          </label>
+          <div class="form-row">
+            <label>
+              <span>寬度（選填）</span>
+              <input id="image-width" type="number" min="1" step="1" placeholder="640" />
+            </label>
+            <label>
+              <span>單位</span>
+              <select id="image-width-unit">
+                <option value="px">px</option>
+                <option value="%">%</option>
+              </select>
+            </label>
+            <label>
+              <span>對齊</span>
+              <select id="image-align">
+                <option value="none">依文字流</option>
+                <option value="left">靠左</option>
+                <option value="center">置中</option>
+                <option value="right">靠右</option>
+              </select>
+            </label>
+          </div>
+          <fieldset class="paste-image-settings">
+            <legend>貼上圖片設定</legend>
+            <label class="checkbox-label">
+              <input id="paste-image-copy-enabled" type="checkbox" checked />
+              <span>貼上剪貼簿圖片時，複製到目前文件的資料夾</span>
+            </label>
+            <label>
+              <span>圖片子資料夾（留空代表與文件同層）</span>
+              <input id="paste-image-subfolder" type="text" placeholder="（目前為空：圖片會存在文件同一層）" />
+            </label>
+          </fieldset>
+        </div>
+        <p class="dialog-hint">設定大小或對齊時會產生 GitHub／Obsidian 可讀的 HTML 圖片標籤；貼上圖片設定會保留於下次使用。</p>
+        <div class="dialog-actions">
+          <button value="cancel" class="tool-button">取消</button>
+          <button id="confirm-image-button" type="button" class="tool-button primary">插入圖片</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="table-dialog" class="app-dialog insert-dialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2>插入表格</h2>
+          <button value="cancel" class="icon-button" aria-label="關閉">×</button>
+        </div>
+        <div class="dialog-form">
+          <div class="form-row">
+            <label>
+              <span>欄數</span>
+              <input id="table-columns" type="number" min="1" max="20" value="3" />
+            </label>
+            <label>
+              <span>資料列數</span>
+              <input id="table-rows" type="number" min="1" max="100" value="3" />
+            </label>
+          </div>
+          <label class="checkbox-label">
+            <input id="table-numbered-headings" type="checkbox" />
+            <span>欄名使用「欄位 1、欄位 2……」</span>
+          </label>
+        </div>
+        <p class="dialog-hint">插入後可直接修改表頭與儲存格內容；格式相容 GitHub 與 Obsidian。</p>
+        <div class="dialog-actions">
+          <button value="cancel" class="tool-button">取消</button>
+          <button id="confirm-table-button" type="button" class="tool-button primary">插入表格</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="editor-context-menu" class="context-menu" role="menu" hidden>
+      <button type="button" data-command="undo" role="menuitem">復原</button>
+      <button type="button" data-command="redo" role="menuitem">重做</button>
+      <span class="context-separator"></span>
+      <button type="button" data-command="cut" role="menuitem">剪下</button>
+      <button type="button" data-command="copy" role="menuitem">複製</button>
+      <button type="button" data-command="paste" role="menuitem">貼上</button>
+      <button type="button" data-command="paste-text" role="menuitem">貼上為純文字</button>
+      <span class="context-separator"></span>
+      <button type="button" data-command="select-all" role="menuitem">全選</button>
+    </div>
+
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
